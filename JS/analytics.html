@@ -1,0 +1,21 @@
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  try {
+    const data = await App.rpc('getAnalyticsData', {});
+    const totals = data.totals;
+    document.getElementById('analyticsKpis').innerHTML = [
+      ['Total Responses', totals.totalResponses],
+      ['Completed', totals.completed],
+      ['Pending', totals.pending],
+      ['Avg Seconds', totals.averageCompletionTime],
+      ['Response Rate', totals.responseRate + '%']
+    ].map(([label, value]) => `<div class="kpi"><span>${label}</span><strong>${value}</strong></div>`).join('');
+    App.objectChart('deptChart', 'bar', data.dimensions.department, 'Responses');
+    App.objectChart('divisionChart', 'pie', data.dimensions.division, 'Responses');
+    App.objectChart('trendChart', 'line', data.dimensions.trend, 'Responses');
+    App.objectChart('managerChart', 'doughnut', data.dimensions.manager, 'Responses');
+  } catch (err) {
+    App.toast('error', err.message);
+  }
+});
+</script>

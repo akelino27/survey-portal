@@ -1,0 +1,40 @@
+<!doctype html>
+<html>
+  <head>
+    <base target="_top">
+    <?!= include('CSS/theme'); ?>
+    <?!= include('CSS/dashboard'); ?>
+    <script>window.APP_BASE_URL = '<?= app.baseUrl ?>';</script>
+  </head>
+  <body data-page="dashboard">
+    <?!= include('HTML/partials/nav'); ?>
+    <main class="app-shell">
+      <section class="toolbar">
+        <div>
+          <h1>Survey Dashboard</h1>
+          <p>Active operations, approvals, response velocity, and recent activity.</p>
+        </div>
+        <a class="btn btn-primary" href="?page=builder">New Survey</a>
+      </section>
+      <section id="kpiGrid" class="kpi-grid skeleton"></section>
+      <section class="analytics-grid">
+        <div class="panel"><canvas id="responseTrend"></canvas></div>
+        <div class="panel"><canvas id="completionRate"></canvas></div>
+        <div class="panel"><canvas id="responsesByDepartment"></canvas></div>
+        <div class="panel"><canvas id="responsesByCategory"></canvas></div>
+      </section>
+      <section class="split-grid">
+        <div class="panel">
+          <h2>Recently Submitted Surveys</h2>
+          <div id="recentSurveys"></div>
+        </div>
+        <div class="panel">
+          <h2>Recent Activity</h2>
+          <div id="recentActivity"></div>
+        </div>
+      </section>
+    </main>
+    <?!= include('JS/app'); ?>
+    <?!= include('JS/dashboard'); ?>
+  </body>
+</html>

@@ -1,0 +1,77 @@
+<script>
+const App = (() => {
+  const state = { session: null };
+
+  function rpc(action, payload = {}) {
+    return new Promise((resolve, reject) => {
+      google.script.run
+        .withSuccessHandler((res) => res && res.ok ? resolve(res.data) : reject(new Error(res && res.error || 'Request failed')))
+        .withFailureHandler(reject)
+        .rpc(action, payload);
+    });
+  }
+
+  function toast(icon, title) {
+    Swal.fire({ toast: true, position: 'top-end', showConfirmButton: false, timer: 2600, icon, title });
+  }
+
+  function table(rows, columns) {
+    if (!rows || !rows.length) return '<p>No records found.</p>';
+    return '<table class="table-lite"><thead><tr>' + columns.map(c => `<th>${c.label}</th>`).join('') + '</tr></thead><tbody>' +
+      rows.map(row => '<tr>' + columns.map(c => `<td>${escapeHtml(String(row[c.key] ?? ''))}</td>`).join('') + '</tr>').join('') +
+      '</tbody></table>';
+  }
+
+  function escapeHtml(value) {
+    return value.replace(/[<>&"']/g, ch => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' }[ch]));
+  }
+
+  function chart(canvasId, type, labels, values, label) {
+    const ctx = document.getElementById(canvasId);
+    if (!ctx) return null;
+    return new Chart(ctx, {
+      type,
+      data: { labels, datasets: [{ label, data: values, borderColor: '#1769aa', backgroundColor: ['#1769aa', '#25855a', '#b7791f', '#7c3aed', '#c24135', '#0f766e'], tension: .32 }] },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: type !== 'line' } } }
+    });
+  }
+
+  function objectChart(canvasId, type, source, label) {
+    const labels = Object.keys(source || {});
+    const values = labels.map(key => source[key]);
+    return chart(canvasId, type, labels, values, label);
+  }
+
+  function setBusy(button, busy) {
+    if (!button) return;
+    button.disabled = busy;
+    button.dataset.originalText = button.dataset.originalText || button.textContent;
+    button.textContent = busy ? 'Saving...' : button.dataset.originalText;
+  }
+
+  function initChrome() {
+    normalizeInternalLinks();
+    const toggle = document.getElementById('darkModeToggle');
+    if (localStorage.getItem('surveyPortalDark') === 'true') document.body.classList.add('dark');
+    if (toggle) {
+      toggle.addEventListener('click', () => {
+        document.body.classList.toggle('dark');
+        localStorage.setItem('surveyPortalDark', document.body.classList.contains('dark'));
+      });
+    }
+  }
+
+  function normalizeInternalLinks() {
+    const baseUrl = window.APP_BASE_URL || '';
+    if (!baseUrl) return;
+    document.querySelectorAll('a[href^="?page="]').forEach(link => {
+      const query = link.getAttribute('href');
+      link.href = baseUrl + query;
+      link.target = '_top';
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', initChrome);
+  return { state, rpc, toast, table, chart, objectChart, escapeHtml, setBusy };
+})();
+</script>

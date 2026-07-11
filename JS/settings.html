@@ -1,0 +1,47 @@
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const settingsForm = document.getElementById('settingsForm');
+  if (settingsForm) {
+    settingsForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      const payload = Object.fromEntries(new FormData(settingsForm).entries());
+      try {
+        await App.rpc('saveSettings', payload);
+        App.toast('success', 'Settings saved');
+      } catch (err) {
+        App.toast('error', err.message);
+      }
+    });
+  }
+  const userForm = document.getElementById('userForm');
+  if (userForm) {
+    userForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      try {
+        await App.rpc('saveUser', Object.fromEntries(new FormData(userForm).entries()));
+        App.toast('success', 'User saved');
+        await loadUsers();
+      } catch (err) {
+        App.toast('error', err.message);
+      }
+    });
+    loadUsers();
+  }
+});
+
+async function loadUsers() {
+  try {
+    const rows = await App.rpc('listUsers', {});
+    document.getElementById('usersTable').innerHTML = App.table(rows, [
+      { key: 'email', label: 'Email' },
+      { key: 'name', label: 'Name' },
+      { key: 'departmentId', label: 'Department' },
+      { key: 'managerEmail', label: 'Manager' },
+      { key: 'role', label: 'Role' },
+      { key: 'isActive', label: 'Active' }
+    ]);
+  } catch (err) {
+    App.toast('error', err.message);
+  }
+}
+</script>

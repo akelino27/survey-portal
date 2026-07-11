@@ -1,0 +1,25 @@
+<!doctype html>
+<html>
+  <head>
+    <base target="_top">
+    <?!= include('CSS/theme'); ?>
+    <script>window.APP_BASE_URL = '<?= app.baseUrl ?>';</script>
+  </head>
+  <body data-page="analytics">
+    <?!= include('HTML/partials/nav'); ?>
+    <main class="app-shell">
+      <section class="toolbar">
+        <div><h1>Analytics</h1><p>Interactive survey intelligence and export-ready summaries.</p></div>
+      </section>
+      <section id="analyticsKpis" class="kpi-grid"></section>
+      <section class="analytics-grid">
+        <div class="panel"><canvas id="deptChart"></canvas></div>
+        <div class="panel"><canvas id="divisionChart"></canvas></div>
+        <div class="panel"><canvas id="trendChart"></canvas></div>
+        <div class="panel"><canvas id="managerChart"></canvas></div>
+      </section>
+    </main>
+    <?!= include('JS/app'); ?>
+    <?!= include('JS/analytics'); ?>
+  </body>
+</html>

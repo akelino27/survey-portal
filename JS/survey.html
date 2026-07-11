@@ -1,0 +1,71 @@
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  const surveyId = document.body.dataset.surveyId;
+  let bundle;
+  try {
+    bundle = await App.rpc('getSurveyPublic', { surveyId });
+    renderSurvey(bundle);
+  } catch (err) {
+    document.getElementById('surveyForm').innerHTML = `<div class="panel"><h1>Survey unavailable</h1><p>${App.escapeHtml(err.message)}</p></div>`;
+    return;
+  }
+  document.getElementById('surveyForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    const button = document.getElementById('submitSurveyBtn');
+    App.setBusy(button, true);
+    try {
+      const seen = new Set();
+      const answers = [...document.querySelectorAll('[data-question-id]')].reduce((acc, el) => {
+        if (seen.has(el.name)) return acc;
+        seen.add(el.name);
+        let value = el.value;
+        if (el.type === 'checkbox') value = [...document.querySelectorAll(`[name="${el.name}"]:checked`)].map(x => x.value);
+        if (el.type === 'radio') value = (document.querySelector(`[name="${el.name}"]:checked`) || {}).value || '';
+        acc.push({ questionId: el.dataset.questionId, value, text: Array.isArray(value) ? value.join(', ') : value });
+        return acc;
+      }, []);
+      await App.rpc('submitResponse', { surveyId, responseToken: bundle.token, startedAt: window.startedAt, answers });
+      Swal.fire('Submitted', bundle.survey.thankYouMessage || 'Thank you for your response.', 'success');
+      button.remove();
+    } catch (err) {
+      App.toast('error', err.message);
+      App.setBusy(button, false);
+    }
+  });
+});
+
+window.startedAt = new Date().toISOString();
+
+function renderSurvey(bundle) {
+  const survey = bundle.survey;
+  document.getElementById('surveyHeader').classList.remove('skeleton');
+  document.getElementById('surveyHeader').innerHTML = `<h1>${App.escapeHtml(survey.title)}</h1><p>${App.escapeHtml(survey.description || '')}</p>`;
+  document.getElementById('surveyQuestions').innerHTML = bundle.categories.map(category => `
+    <section class="question-block"><h2>${App.escapeHtml(category.title)}</h2><p>${App.escapeHtml(category.description || '')}</p></section>
+    ${category.questions.map(renderQuestion).join('')}
+  `).join('');
+}
+
+function renderQuestion(question) {
+  const required = question.isRequired === true || question.isRequired === 'true' ? 'required' : '';
+  const options = question.options || [];
+  const name = `q_${question.id}`;
+  let control = `<input class="form-control" data-question-id="${question.id}" name="${name}" placeholder="${App.escapeHtml(question.placeholder || '')}" ${required}>`;
+  if (question.type === 'Paragraph') control = `<textarea class="form-control" data-question-id="${question.id}" name="${name}" ${required}></textarea>`;
+  if (['Multiple Choice', 'Yes / No', 'Radio Button Vertical', 'Radio Button Horizontal'].includes(question.type)) {
+    const opts = options.length ? options : [{ label: 'Yes', value: 'Yes' }, { label: 'No', value: 'No' }];
+    control = opts.map(o => `<label class="d-block"><input type="radio" data-question-id="${question.id}" name="${name}" value="${App.escapeHtml(o.value)}" ${required}> ${App.escapeHtml(o.label)}</label>`).join('');
+  }
+  if (question.type === 'Checkbox') {
+    control = options.map(o => `<label class="d-block"><input type="checkbox" data-question-id="${question.id}" name="${name}" value="${App.escapeHtml(o.value)}"> ${App.escapeHtml(o.label)}</label>`).join('');
+  }
+  if (question.type === 'Dropdown') {
+    control = `<select class="form-select" data-question-id="${question.id}" name="${name}" ${required}><option value=""></option>${options.map(o => `<option value="${App.escapeHtml(o.value)}">${App.escapeHtml(o.label)}</option>`).join('')}</select>`;
+  }
+  if (['Date'].includes(question.type)) control = `<input class="form-control" type="date" data-question-id="${question.id}" name="${name}" ${required}>`;
+  if (['Time'].includes(question.type)) control = `<input class="form-control" type="time" data-question-id="${question.id}" name="${name}" ${required}>`;
+  if (['Email'].includes(question.type)) control = `<input class="form-control" type="email" data-question-id="${question.id}" name="${name}" ${required}>`;
+  if (['Number', 'Currency', 'Percentage', 'Rating', 'Linear Scale', 'Net Promoter Score'].includes(question.type)) control = `<input class="form-control" type="number" data-question-id="${question.id}" name="${name}" ${required}>`;
+  return `<section class="question-block"><label>${App.escapeHtml(question.title)}</label><p>${App.escapeHtml(question.helpText || '')}</p>${control}</section>`;
+}
+</script>

@@ -1,0 +1,25 @@
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  try {
+    const data = await App.rpc('getDashboardData');
+    const kpis = [
+      ['Active Surveys', data.kpis.activeSurveys],
+      ['Draft Surveys', data.kpis.draftSurveys],
+      ['Closed Surveys', data.kpis.closedSurveys],
+      ['Total Responses', data.kpis.totalResponses],
+      ['Pending Approvals', data.kpis.pendingApprovals],
+      ['Approved Surveys', data.kpis.approvedSurveys]
+    ];
+    document.getElementById('kpiGrid').classList.remove('skeleton');
+    document.getElementById('kpiGrid').innerHTML = kpis.map(([label, value]) => `<div class="kpi"><span>${label}</span><strong>${value}</strong></div>`).join('');
+    App.objectChart('responseTrend', 'line', data.charts.responseTrend, 'Responses');
+    App.objectChart('completionRate', 'doughnut', data.charts.completionRate, 'Surveys');
+    App.objectChart('responsesByDepartment', 'bar', data.charts.responsesByDepartment, 'Responses');
+    App.objectChart('responsesByCategory', 'pie', data.charts.responsesByCategory, 'Responses');
+    document.getElementById('recentSurveys').innerHTML = data.recentSurveys.map(s => `<div class="survey-row"><div><strong>${App.escapeHtml(s.title)}</strong><br><small>${s.ownerEmail || ''}</small></div><span class="badge-soft">${s.status}</span></div>`).join('') || '<p>No surveys yet.</p>';
+    document.getElementById('recentActivity').innerHTML = data.recentActivity.map(a => `<div class="activity-row"><div><strong>${a.action}</strong><br><small>${a.entityType} · ${a.actorEmail || ''}</small></div><small>${String(a.createdAt).slice(0, 16)}</small></div>`).join('') || '<p>No activity yet.</p>';
+  } catch (err) {
+    App.toast('error', err.message);
+  }
+});
+</script>

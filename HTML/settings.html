@@ -1,0 +1,27 @@
+<!doctype html>
+<html>
+  <head>
+    <base target="_top">
+    <?!= include('CSS/theme'); ?>
+    <script>window.APP_BASE_URL = '<?= app.baseUrl ?>';</script>
+  </head>
+  <body data-page="settings">
+    <?!= include('HTML/partials/nav'); ?>
+    <main class="app-shell compact">
+      <section class="toolbar"><div><h1>Settings</h1><p>Company defaults, notifications, approvals, and retention.</p></div></section>
+      <section class="panel">
+        <form id="settingsForm" class="settings-form">
+          <input class="form-control" name="companyName" placeholder="Company name">
+          <input class="form-control" name="companyLogo" placeholder="Company logo URL">
+          <input class="form-control" name="slackWebhook" placeholder="Slack webhook">
+          <input class="form-control" name="googleChatWebhook" placeholder="Google Chat webhook">
+          <input class="form-control" name="timezone" placeholder="Timezone">
+          <input class="form-control" name="retentionPolicyDays" type="number" placeholder="Retention days">
+          <button class="btn btn-primary">Save Settings</button>
+        </form>
+      </section>
+    </main>
+    <?!= include('JS/app'); ?>
+    <?!= include('JS/settings'); ?>
+  </body>
+</html>

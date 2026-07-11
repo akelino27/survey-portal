@@ -1,0 +1,11 @@
+<style>
+.activity-row, .survey-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.activity-row:last-child, .survey-row:last-child { border-bottom: 0; }
+.activity-row small, .survey-row small { color: var(--muted); }
+</style>

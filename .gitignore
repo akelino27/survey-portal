@@ -1,0 +1,10 @@
+.clasp.json
+.env
+.env.local
+.vercel
+.next
+node_modules
+*.tsbuildinfo
+dev-server.log
+dist
+coverage

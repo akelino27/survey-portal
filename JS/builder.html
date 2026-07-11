@@ -1,0 +1,115 @@
+<script>
+const Builder = (() => {
+  const state = { surveyId: null, categoryId: null, questionTypes: [] };
+
+  async function init() {
+    const session = await App.rpc('getSessionInfo');
+    state.questionTypes = session.questionTypes;
+    renderQuestionTypes();
+    document.getElementById('saveSurveyBtn').addEventListener('click', saveSurvey);
+    document.getElementById('publishSurveyBtn').addEventListener('click', publishSurvey);
+    document.getElementById('addCategoryBtn').addEventListener('click', addCategory);
+    document.getElementById('categoryList').addEventListener('click', handleQuestionAction);
+    addCategory();
+  }
+
+  function renderQuestionTypes() {
+    document.getElementById('questionTypes').innerHTML = state.questionTypes.map(type => `<button type="button" data-type="${type}">${type}</button>`).join('');
+    document.getElementById('questionTypes').addEventListener('click', event => {
+      const type = event.target.dataset.type;
+      if (type) addQuestion(type);
+    });
+  }
+
+  function addCategory() {
+    const id = crypto.randomUUID();
+    state.categoryId = state.categoryId || id;
+    const card = document.createElement('section');
+    card.className = 'category-card';
+    card.dataset.localId = id;
+    card.innerHTML = `<h2><input class="form-control category-title" value="General" aria-label="Category title"></h2><div class="question-list"></div>`;
+    document.getElementById('categoryList').appendChild(card);
+    new Sortable(card.querySelector('.question-list'), { group: 'questions', animation: 150 });
+  }
+
+  function addQuestion(type) {
+    const list = document.querySelector('.category-card .question-list');
+    if (!list) return addCategory();
+    const question = document.createElement('article');
+    question.className = 'question-card';
+    question.dataset.type = type;
+    question.innerHTML = `
+      <input class="form-control question-title" value="${type} question">
+      <textarea class="form-control mt-2 question-help" placeholder="Help text"></textarea>
+      <div class="form-check-row mt-2"><label><input type="checkbox" class="question-required"> Required</label><label><input type="checkbox" class="question-randomize"> Randomize options</label></div>
+      <textarea class="form-control mt-2 question-options" placeholder="Options, one per line"></textarea>
+      <div class="question-actions"><button class="btn btn-sm btn-outline-secondary duplicate-question" type="button">Duplicate</button><button class="btn btn-sm btn-outline-danger delete-question" type="button">Delete</button></div>`;
+    list.appendChild(question);
+  }
+
+  function handleQuestionAction(event) {
+    const card = event.target.closest('.question-card');
+    if (!card) return;
+    if (event.target.classList.contains('delete-question')) card.remove();
+    if (event.target.classList.contains('duplicate-question')) card.parentElement.appendChild(card.cloneNode(true));
+  }
+
+  async function saveSurvey() {
+    const button = document.getElementById('saveSurveyBtn');
+    App.setBusy(button, true);
+    try {
+      const payload = {
+        title: document.getElementById('surveyTitle').value,
+        description: document.getElementById('surveyDescription').value,
+        startDate: document.getElementById('startDate').value,
+        endDate: document.getElementById('endDate').value,
+        tags: document.getElementById('tags').value,
+        status: document.getElementById('status').value,
+        anonymousResponse: document.getElementById('anonymousResponse').checked,
+        requireLogin: document.getElementById('requireLogin').checked,
+        oneResponsePerUser: document.getElementById('oneResponsePerUser').checked,
+        allowEditAfterSubmission: document.getElementById('allowEditAfterSubmission').checked,
+        shuffleQuestions: document.getElementById('shuffleQuestions').checked
+      };
+      const survey = state.surveyId ? await App.rpc('updateSurvey', Object.assign(payload, { id: state.surveyId })) : await App.rpc('createSurvey', payload);
+      state.surveyId = survey.id;
+      await saveStructure();
+      App.toast('success', 'Survey saved');
+    } catch (err) {
+      App.toast('error', err.message);
+    } finally {
+      App.setBusy(button, false);
+    }
+  }
+
+  async function saveStructure() {
+    if (!state.surveyId) return;
+    const categories = [...document.querySelectorAll('.category-card')].map(category => ({
+      title: category.querySelector('.category-title').value || 'Untitled Category',
+      questions: [...category.querySelectorAll('.question-card')].map(card => ({
+        type: card.dataset.type,
+        title: card.querySelector('.question-title').value,
+        helpText: card.querySelector('.question-help').value,
+        isRequired: card.querySelector('.question-required').checked,
+        randomizeOptions: card.querySelector('.question-randomize').checked,
+        options: card.querySelector('.question-options').value.split('\n').map(x => x.trim()).filter(Boolean).map(x => ({ label: x, value: x }))
+      })).filter(question => question.title)
+    }));
+    await App.rpc('replaceSurveyStructure', { surveyId: state.surveyId, categories });
+  }
+
+  async function publishSurvey() {
+    if (!state.surveyId) await saveSurvey();
+    if (!state.surveyId) return;
+    try {
+      await App.rpc('publishSurvey', { id: state.surveyId });
+      App.toast('success', 'Survey published');
+    } catch (err) {
+      App.toast('error', err.message);
+    }
+  }
+
+  return { init };
+})();
+document.addEventListener('DOMContentLoaded', Builder.init);
+</script>

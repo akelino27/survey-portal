@@ -1,0 +1,31 @@
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  await loadResponses();
+  document.getElementById('exportCsvBtn').addEventListener('click', async () => {
+    const csv = await App.rpc('exportResponsesCsv', {});
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'survey-responses.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+});
+
+async function loadResponses() {
+  try {
+    const rows = await App.rpc('listResponses', {});
+    document.getElementById('responsesTable').innerHTML = App.table(rows, [
+      { key: 'submittedAt', label: 'Submitted' },
+      { key: 'surveyId', label: 'Survey' },
+      { key: 'respondentEmail', label: 'Respondent' },
+      { key: 'departmentId', label: 'Department' },
+      { key: 'status', label: 'Status' },
+      { key: 'completionSeconds', label: 'Seconds' }
+    ]);
+  } catch (err) {
+    App.toast('error', err.message);
+  }
+}
+</script>

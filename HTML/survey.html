@@ -1,0 +1,21 @@
+<!doctype html>
+<html>
+  <head>
+    <base target="_top">
+    <?!= include('CSS/theme'); ?>
+    <script>window.APP_BASE_URL = '<?= app.baseUrl ?>';</script>
+  </head>
+  <body data-page="survey" data-survey-id="<?= app.id ?>">
+    <main class="survey-taker">
+      <form id="surveyForm" class="survey-form">
+        <header id="surveyHeader" class="survey-form-header skeleton"></header>
+        <div id="surveyQuestions"></div>
+        <div class="submit-bar">
+          <button class="btn btn-primary btn-lg" id="submitSurveyBtn" type="submit">Submit</button>
+        </div>
+      </form>
+    </main>
+    <?!= include('JS/app'); ?>
+    <?!= include('JS/survey'); ?>
+  </body>
+</html>

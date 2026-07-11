@@ -1,0 +1,28 @@
+<!doctype html>
+<html>
+  <head>
+    <base target="_top">
+    <?!= include('CSS/theme'); ?>
+    <script>window.APP_BASE_URL = '<?= app.baseUrl ?>';</script>
+  </head>
+  <body data-page="responses">
+    <?!= include('HTML/partials/nav'); ?>
+    <main class="app-shell">
+      <section class="toolbar">
+        <div><h1>Responses</h1><p>Search, filter, inspect, and export submissions.</p></div>
+        <button class="btn btn-outline-primary" id="exportCsvBtn">Export CSV</button>
+      </section>
+      <section class="panel">
+        <div class="filter-row">
+          <input class="form-control" id="responseSearch" placeholder="Search respondent, department, or status">
+          <select class="form-select" id="surveyFilter"></select>
+          <input class="form-control" id="fromDate" type="date">
+          <input class="form-control" id="toDate" type="date">
+        </div>
+        <div id="responsesTable"></div>
+      </section>
+    </main>
+    <?!= include('JS/app'); ?>
+    <?!= include('JS/response'); ?>
+  </body>
+</html>

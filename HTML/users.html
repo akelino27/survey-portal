@@ -1,0 +1,29 @@
+<!doctype html>
+<html>
+  <head>
+    <base target="_top">
+    <?!= include('CSS/theme'); ?>
+    <script>window.APP_BASE_URL = '<?= app.baseUrl ?>';</script>
+  </head>
+  <body data-page="users">
+    <?!= include('HTML/partials/nav'); ?>
+    <main class="app-shell">
+      <section class="toolbar"><div><h1>Users</h1><p>Workspace identity, departments, managers, and roles.</p></div></section>
+      <section class="panel">
+        <form id="userForm" class="filter-row">
+          <input class="form-control" name="email" type="email" placeholder="Email">
+          <input class="form-control" name="name" placeholder="Name">
+          <input class="form-control" name="departmentId" placeholder="Department">
+          <input class="form-control" name="managerEmail" type="email" placeholder="Manager email">
+          <select class="form-select" name="role">
+            <option>Employee</option><option>Viewer</option><option>Approver</option><option>Manager</option><option>HR</option><option>Administrator</option>
+          </select>
+          <button class="btn btn-primary">Save</button>
+        </form>
+        <div id="usersTable"></div>
+      </section>
+    </main>
+    <?!= include('JS/app'); ?>
+    <?!= include('JS/settings'); ?>
+  </body>
+</html>

@@ -1,0 +1,46 @@
+<!doctype html>
+<html>
+  <head>
+    <base target="_top">
+    <?!= include('CSS/theme'); ?>
+    <?!= include('CSS/builder'); ?>
+    <script>window.APP_BASE_URL = '<?= app.baseUrl ?>';</script>
+  </head>
+  <body data-page="builder">
+    <?!= include('HTML/partials/nav'); ?>
+    <main class="app-shell builder-layout">
+      <aside class="builder-sidebar">
+        <button class="btn btn-primary w-100" id="saveSurveyBtn">Save Survey</button>
+        <button class="btn btn-outline-success w-100" id="publishSurveyBtn">Publish</button>
+        <div class="tool-list" id="questionTypes"></div>
+      </aside>
+      <section class="builder-canvas">
+        <div class="survey-header-editor">
+          <input id="surveyTitle" class="form-control form-control-lg" placeholder="Survey title">
+          <textarea id="surveyDescription" class="form-control" placeholder="Description"></textarea>
+          <div class="property-grid">
+            <input id="startDate" class="form-control" type="date">
+            <input id="endDate" class="form-control" type="date">
+            <input id="tags" class="form-control" placeholder="Tags">
+            <select id="status" class="form-select"><option>Draft</option><option>Active</option><option>Closed</option><option>Archived</option></select>
+          </div>
+          <div class="form-check-row">
+            <label><input type="checkbox" id="anonymousResponse"> Anonymous</label>
+            <label><input type="checkbox" id="requireLogin" checked> Require login</label>
+            <label><input type="checkbox" id="oneResponsePerUser" checked> One response per user</label>
+            <label><input type="checkbox" id="allowEditAfterSubmission"> Allow edits</label>
+            <label><input type="checkbox" id="shuffleQuestions"> Shuffle questions</label>
+          </div>
+        </div>
+        <div id="categoryList" class="category-list"></div>
+        <button class="btn btn-outline-primary" id="addCategoryBtn">Add Category</button>
+      </section>
+      <aside class="builder-sidebar">
+        <h2>Properties</h2>
+        <div id="propertyPanel" class="property-panel"></div>
+      </aside>
+    </main>
+    <?!= include('JS/app'); ?>
+    <?!= include('JS/builder'); ?>
+  </body>
+</html>
